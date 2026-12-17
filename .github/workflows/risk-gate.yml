@@ -20,8 +20,10 @@ jobs:
         with:
           fetch-depth: 0
       - id: tier
-        name: 바뀐 파일로 위험 등급 정하기
-        run: node scripts/risk-tier.mjs origin/${{ github.event.pull_request.base.ref }}
+        name: 바뀐 파일로 위험 등급 정하기 (분류 규칙·스크립트는 PR이 아니라 기준 브랜치 것을 쓴다)
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/base" "${{ github.event.pull_request.base.sha }}"
+          node "$RUNNER_TEMP/base/scripts/risk-tier.mjs" "${{ github.event.pull_request.base.sha }}"
       - name: 등급 라벨 붙이기
         env:
           GH_TOKEN: ${{ github.token }}

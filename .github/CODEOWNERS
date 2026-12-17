@@ -4,3 +4,5 @@
 /api/src/billing/ @your-github-id
 /.github/ @your-github-id
 /.claude/hooks/ @your-github-id
+/scripts/risk-tier.mjs @your-github-id
+/scripts/glob.mjs @your-github-id

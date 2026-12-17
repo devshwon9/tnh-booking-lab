@@ -7,9 +7,11 @@
         "api/src/prescriptions/**",
         "api/src/billing/**",
         ".github/**",
-        ".claude/hooks/**"
+        ".claude/hooks/**",
+        "scripts/risk-tier.mjs",
+        "scripts/glob.mjs"
       ],
-      "why": "처방·투약·청구 경로와 게이트 자체"
+      "why": "처방·투약·청구 경로와 게이트 자체(규칙·분류 스크립트·훅)"
     },
     {
       "tier": "low",
