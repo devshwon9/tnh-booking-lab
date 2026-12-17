@@ -24,6 +24,7 @@
       "tier": "medium",
       "paths": [
         "api/src/**",
+        "api/test/**",
         "web/src/**",
         "e2e/**",
         "package.json",
