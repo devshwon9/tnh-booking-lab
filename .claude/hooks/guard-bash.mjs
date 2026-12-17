@@ -11,7 +11,7 @@ const rules = [
   [/\bgit\s+push\b.*(--force\b|--force-with-lease\b|\s-f\b)/, '강제 push는 막혀 있습니다. 되돌릴 때는 git revert를 쓰세요.'],
   [/\bgit\s+reset\s+--hard\b/, 'git reset --hard는 막혀 있습니다. 커밋을 되돌릴 때는 git revert를 쓰세요.'],
   [/\b(curl|wget)\b[^|]*\|\s*(ba|z)?sh\b/, '내려받은 스크립트를 바로 실행하는 명령은 막혀 있습니다.'],
-  [/(^|\s|\/)\.env(\.[\w-]+)?(\s|$)/, '.env 파일은 읽거나 출력하지 않습니다. .env.example을 보세요.'],
+  [/(^|\s|\/)\.env(?!\.example\b)(\.[\w-]+)?(\s|$)/, '.env 파일은 읽거나 출력하지 않습니다. .env.example을 보세요.'],
   [/\bDROP\s+(TABLE|DATABASE)\b/i, 'DROP 문은 막혀 있습니다.'],
 ];
 
