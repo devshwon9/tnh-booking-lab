@@ -14,6 +14,7 @@ export default defineConfig({
     timezoneId: 'Asia/Seoul',
     locale: 'ko-KR',
     trace: 'retain-on-failure',
+    actionTimeout: 5_000,
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [

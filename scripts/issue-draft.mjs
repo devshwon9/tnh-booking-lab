@@ -21,8 +21,8 @@ const visit = (suite, path = []) => {
           title: [...path, spec.title].filter(Boolean).join(' › '),
           file: `${spec.file}:${spec.line}`,
           status: last.status,
-          error: (last.error?.message ?? '').replace(/\u001b\[[0-9;]*m/g, '').split('\n').slice(0, 12).join('\n'),
-          attachments: (last.attachments ?? []).map((a) => a.path).filter(Boolean),
+          error: [...new Set((last.errors?.length ? last.errors : [last.error]).filter(Boolean).map((e) => e.message ?? ''))].join('\n').replace(/\u001b\[[0-9;]*m/g, '').split('\n').slice(0, 16).join('\n'),
+          attachments: (last.attachments ?? []).map((a) => a.path).filter(Boolean).map((p) => p.replace(process.cwd() + '/', '')),
         });
       }
     }
