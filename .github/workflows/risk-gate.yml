@@ -1,0 +1,88 @@
+name: risk-gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    outputs:
+      tier: ${{ steps.tier.outputs.tier }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: tier
+        name: 바뀐 파일로 위험 등급 정하기
+        run: node scripts/risk-tier.mjs origin/${{ github.event.pull_request.base.ref }}
+      - name: 등급 라벨 붙이기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for t in low medium high; do gh label create "risk:$t" --force --color ededed --repo "$GITHUB_REPOSITORY" >/dev/null; done
+          gh pr edit ${{ github.event.pull_request.number }} --repo "$GITHUB_REPOSITORY" \
+            --remove-label risk:low --remove-label risk:medium --remove-label risk:high \
+            --add-label "risk:${{ steps.tier.outputs.tier }}"
+
+  human-approval:
+    needs: classify
+    if: needs.classify.outputs.tier == 'high'
+    runs-on: ubuntu-latest
+    steps:
+      - name: 사람 승인 확인 (작성자 외 1명 이상 APPROVED)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          author='${{ github.event.pull_request.user.login }}'
+          approvals=$(gh api repos/$GITHUB_REPOSITORY/pulls/${{ github.event.pull_request.number }}/reviews \
+            --jq "[.[] | select(.state==\"APPROVED\" and .user.login!=\"$author\")] | length")
+          echo "승인 수: $approvals"
+          if [ "$approvals" -lt 1 ]; then
+            echo "::error::위험도 높음(high) PR입니다. 작성자가 아닌 사람의 승인이 필요합니다."
+            exit 1
+          fi
+
+  ai-review:
+    needs: classify
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: 어떤 키가 있는지 확인 (없으면 AI 리뷰를 건너뜀)
+        id: key
+        env:
+          K1: ${{ secrets.ANTHROPIC_API_KEY }}
+          K2: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -n "$K1" ]; then echo "kind=api" >> "$GITHUB_OUTPUT";
+          elif [ -n "$K2" ]; then echo "kind=oauth" >> "$GITHUB_OUTPUT";
+          else echo "kind=none" >> "$GITHUB_OUTPUT"; echo "AI 리뷰 키가 없어 건너뜁니다." >> "$GITHUB_STEP_SUMMARY"; fi
+      - if: steps.key.outputs.kind == 'api'
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            이 PR(#${{ github.event.pull_request.number }})을 .claude/agents/risk-reviewer.md의 기준으로 리뷰해 PR 댓글 하나로 남겨라.
+            위험 등급은 ${{ needs.classify.outputs.tier }}다. 코드는 고치지 않는다.
+          claude_args: --max-turns 8 --model sonnet
+      - if: steps.key.outputs.kind == 'oauth'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            이 PR(#${{ github.event.pull_request.number }})을 .claude/agents/risk-reviewer.md의 기준으로 리뷰해 PR 댓글 하나로 남겨라.
+            위험 등급은 ${{ needs.classify.outputs.tier }}다. 코드는 고치지 않는다.
+          claude_args: --max-turns 8 --model sonnet

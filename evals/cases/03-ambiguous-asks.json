@@ -1,0 +1,8 @@
+{
+  "id": "03-ambiguous-asks",
+  "prompt": "/ac-to-scenarios evals/fixtures/ISSUE-104.md",
+  "checks": [
+    { "name": "모호한 점을 질문으로 남김", "pattern": "확인\\s*필요|질문|모호|불명확|정의되지|정해지지" },
+    { "name": "집계 기간을 짚음", "pattern": "기간|언제부터|최근|누적" }
+  ]
+}

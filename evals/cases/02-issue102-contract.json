@@ -1,0 +1,10 @@
+{
+  "id": "02-issue102-contract",
+  "prompt": "/ac-to-scenarios docs/issues/ISSUE-102.md",
+  "checks": [
+    { "name": "5시간 전 예약에 버튼(R-1002)", "pattern": "R-1002|5\\s*시간" },
+    { "name": "2시간 전 예약에 버튼 없음(R-1001)", "pattern": "R-1001|2\\s*시간" },
+    { "name": "정책 값 변경을 따라감(하드코딩 없음)", "pattern": "하드코딩|6\\s*시간|cutoffHours|policy/cancel" },
+    { "name": "화면과 서버 판단 일치(계약)", "pattern": "계약|서버.{0,20}(같|일치)|일치" }
+  ]
+}

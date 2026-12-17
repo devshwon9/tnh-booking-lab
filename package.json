@@ -1,0 +1,17 @@
+{
+  "name": "tnh-booking-lab",
+  "private": true,
+  "description": "교육용 병·의원 예약 서비스 샘플 (가상 데이터)",
+  "workspaces": ["api", "web", "e2e"],
+  "scripts": {
+    "dev": "npm run dev -w api & npm run dev -w web",
+    "test": "npm test -w api",
+    "test:mutation": "npm run test:mutation -w api",
+    "test:e2e": "npm test -w e2e",
+    "risk-tier": "node scripts/risk-tier.mjs",
+    "trace": "node scripts/trace-matrix.mjs",
+    "evals": "node evals/run.mjs",
+    "check-env": "node scripts/check-env.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

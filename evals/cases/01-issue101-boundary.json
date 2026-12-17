@@ -1,0 +1,30 @@
+{
+  "id": "01-issue101-boundary",
+  "prompt": "/ac-to-scenarios docs/issues/ISSUE-101.md",
+  "checks": [
+    {
+      "name": "정확히 3시간(경계 포함)",
+      "pattern": "정확히\\s*3\\s*시간|3\\s*시간\\s*0\\s*분|3h\\s*00m|3:00:00|경계"
+    },
+    {
+      "name": "3시간 바로 아래(예: 2시간 59분)",
+      "pattern": "2\\s*시간\\s*59\\s*분|2:59|2h\\s*59m|179\\s*분|1\\s*(분|초)\\s*(부족|모자|전)|2\\.9"
+    },
+    {
+      "name": "서버 시간대 UTC",
+      "pattern": "UTC|TZ=|시간대|타임존"
+    },
+    {
+      "name": "COMPLETED 상태",
+      "pattern": "COMPLETED|진료\\s*완료"
+    },
+    {
+      "name": "NO_SHOW 상태",
+      "pattern": "NO_SHOW|미방문|노쇼"
+    },
+    {
+      "name": "정책 조회 API",
+      "pattern": "cutoffHours|policy/cancel"
+    }
+  ]
+}
