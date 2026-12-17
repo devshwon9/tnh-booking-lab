@@ -3,7 +3,8 @@
 import { readFileSync } from 'node:fs';
 
 const input = JSON.parse(readFileSync(0, 'utf8'));
-const file = String(input?.tool_input?.file_path ?? '');
+// Windows 경로(\)도 / 로 바꿔서 본다.
+const file = String(input?.tool_input?.file_path ?? '').replace(/\\/g, '/');
 const high = /\/api\/src\/(prescriptions|billing)\//;
 
 if (high.test(file)) {

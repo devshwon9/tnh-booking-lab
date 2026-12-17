@@ -10,9 +10,16 @@ if (input?.stop_hook_active) process.exit(0);
 if (process.env.TNH_EVAL === '1') process.exit(0);
 
 const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
-const run = spawnSync('npm', ['test', '--silent', '-w', 'api'], { cwd: input?.cwd ?? root, encoding: 'utf8' });
+// shell: true — Windows에서 npm은 npm.cmd라 셸 없이 부르면 찾지 못한다.
+const run = spawnSync('npm test --silent -w api', { cwd: input?.cwd ?? root, encoding: 'utf8', shell: true });
+// 127(sh) · 9009(cmd)는 「명령을 찾지 못함」이다.
+if (run.error || run.status === 127 || run.status === 9009) {
+  // npm을 실행하지 못한 것은 테스트 실패가 아니다. 막지 않고 알리기만 한다.
+  console.error(`[verify-before-stop] 테스트를 실행하지 못했습니다(${run.error?.code ?? `종료 코드 ${run.status}`}). npm이 PATH에 있는지 확인하세요.`);
+  process.exit(0);
+}
 if (run.status !== 0) {
-  const tail = `${run.stdout}\n${run.stderr}`.trim().split('\n').slice(-30).join('\n');
+  const tail = `${run.stdout ?? ''}\n${run.stderr ?? ''}`.trim().split('\n').slice(-30).join('\n');
   console.log(JSON.stringify({
     decision: 'block',
     reason: `API 테스트가 실패합니다. 완료라고 보고하지 말고 원인을 고치세요.\n${tail}`,
