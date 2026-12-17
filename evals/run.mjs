@@ -3,6 +3,7 @@
 // 사용: node evals/run.mjs [--model sonnet] [--repeat 1] [--only 01-issue101] [--label v1]
 // --only 는 케이스 파일 이름의 앞부분과 맞춘다. eval 실행 중에는 Stop 훅(verify-before-stop)이 건너뛴다(TNH_EVAL=1).
 // 결과: evals/results/<label>/<case>-<n>.json  (+ 화면에 통과 표)
+import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,7 +17,7 @@ const repeat = Number(arg('repeat', '1'));
 const only = arg('only', '');
 const label = arg('label', new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-'));
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const caseDir = join(root, 'evals/cases');
 const outDir = join(root, 'evals/results', label);
 mkdirSync(outDir, { recursive: true });

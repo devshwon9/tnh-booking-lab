@@ -2,10 +2,11 @@
 // 요구사항 추적표: 이슈의 [AC-n] ↔ 테스트 이름의 [AC-n]을 짝짓는다.
 // 사용: node scripts/trace-matrix.mjs [이슈 파일...]   (기본: docs/issues/*.md 전부)
 // 결과는 화면과 reports/trace.md에 쓴다.
+import { fileURLToPath } from 'node:url';
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const walk = (dir) => readdirSync(dir).flatMap((n) => {
   const p = join(dir, n);
   if (n === 'node_modules') return [];
