@@ -6,6 +6,8 @@ import { spawnSync } from 'node:child_process';
 
 const input = JSON.parse(readFileSync(0, 'utf8'));
 if (input?.stop_hook_active) process.exit(0);
+// eval 실행기(evals/run.mjs)가 돌리는 세션에서는 검사하지 않는다(채점 대상 답이 바뀌지 않게).
+if (process.env.TNH_EVAL === '1') process.exit(0);
 
 const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
 const run = spawnSync('npm', ['test', '--silent', '-w', 'api'], { cwd: input?.cwd ?? root, encoding: 'utf8' });
