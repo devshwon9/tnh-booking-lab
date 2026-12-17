@@ -20,7 +20,11 @@ const results = [
   check('git', () => sh('git --version')),
   check('Claude Code', () => sh('claude --version')),
   check('의존성 설치(npm install)', () => { if (!existsSync('node_modules/@nestjs/core')) throw new Error('npm install을 먼저 실행하세요'); return ''; }),
-  check('Playwright 브라우저', () => sh('npx -w e2e playwright --version')),
-  check('GitHub CLI 로그인(선택)', () => sh('gh auth status 2>&1 | head -2 | tail -1')),
+  check('Playwright 브라우저(chromium)', () => {
+    const path = sh(`node -e "import('@playwright/test').then(m=>console.log(m.chromium.executablePath()))"`);
+    if (!existsSync(path)) throw new Error('npx -w e2e playwright install chromium 을 실행하세요');
+    return sh('npx -w e2e playwright --version');
+  }),
+  check('GitHub CLI 로그인(선택)', () => { sh('gh auth status'); return '로그인됨'; }),
 ];
 process.exit(results.slice(0, 5).every(Boolean) ? 0 : 1);
