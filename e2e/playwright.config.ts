@@ -8,7 +8,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }], ['json', { outputFile: 'test-results/results.json' }]] : 'list',
+  // results.json은 로컬에서도 남긴다(이슈 초안 스크립트가 읽음). 다만 test-results/ 는 실행할 때마다 비워진다.
+  reporter: [['list'], ['json', { outputFile: 'test-results/results.json' }], ...(process.env.CI ? [['html', { open: 'never' }] as const] : [])],
   use: {
     baseURL: 'http://localhost:5173',
     timezoneId: 'Asia/Seoul',
