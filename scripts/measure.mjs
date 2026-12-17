@@ -11,7 +11,12 @@ if (!files.length) {
 }
 const rows = files.map((f) => {
   const j = JSON.parse(readFileSync(f, 'utf8'));
-  const u = j.usage ?? {};
+  // modelUsage(모델별 합계, 서브에이전트 포함)가 있으면 그것을 쓰고, 없으면 메인 대화의 usage를 쓴다.
+  const mu = Object.values(j.modelUsage ?? {});
+  const sum = (k) => mu.reduce((a, m) => a + (m[k] ?? 0), 0);
+  const u = mu.length
+    ? { input_tokens: sum('inputTokens'), output_tokens: sum('outputTokens'), cache_read_input_tokens: sum('cacheReadInputTokens'), cache_creation_input_tokens: sum('cacheCreationInputTokens') }
+    : (j.usage ?? {});
   const input = (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0);
   return {
     run: basename(f, '.json'),
@@ -27,4 +32,4 @@ const rows = files.map((f) => {
 console.log('| 실행 | 결과 | 시간(초) | 턴 | 입력 토큰(캐시 포함) | 캐시 읽기 | 출력 토큰 | 추정 비용(USD) |');
 console.log('|---|---|---|---|---|---|---|---|');
 for (const r of rows) console.log(`| ${r.run} | ${r.ok} | ${r.sec} | ${r.turns} | ${r.input} | ${r.cacheRead} | ${r.output} | ${r.usd} |`);
-console.log('\n추정 비용은 클라이언트 계산값이라 실제 청구와 다를 수 있습니다. 구독 플랜에서는 사용량 한도 소진 정도를 비교하는 용도로만 봅니다.');
+console.log('\n토큰은 modelUsage(모든 모델·서브에이전트 합계) 기준입니다. 추정 비용은 클라이언트 계산값이라 실제 청구와 다를 수 있습니다. 구독 플랜에서는 사용량 한도 소진 정도를 비교하는 용도로만 봅니다.');

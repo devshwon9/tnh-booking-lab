@@ -15,3 +15,6 @@ evals/results/
 # Claude Code worktree
 .claude/worktrees/
 .claude/settings.local.json
+
+# 측정 결과
+runs/
